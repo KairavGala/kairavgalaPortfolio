@@ -4,10 +4,10 @@ import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 import { isMobile } from "react-device-detect";
 import * as THREE from "three";
-import { FOOTER_LINKS } from "../../constants";
-import { FooterLink } from "../../types";
+import { SOCIAL_LINKS } from "@/app/content";
+import { SocialLink } from "@types";
 
-const FooterLinkItem = ({ link }: { link: FooterLink }) => {
+const FooterLinkItem = ({ link }: { link: SocialLink }) => {
   const textRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
   const onPointerOver = () => setHovered(true);
@@ -96,7 +96,7 @@ const Footer = () => {
   });
 
   const getLinks = () => {
-    return FOOTER_LINKS.map((link, i) => {
+    return SOCIAL_LINKS.map((link, i) => {
       return (
         <group key={i} position={[i * (isMobile ? 1.1 : 2), 0, 0]}>
           <FooterLinkItem link={link}/>

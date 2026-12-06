@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { isMobile } from "react-device-detect";
 import ProjectTile from "./ProjectTile";
 
-import { PROJECTS } from "@constants";
+import { PROJECTS_CONTENT } from "@/app/content";
 import { usePortalStore } from "@stores";
 
 const ProjectsCarousel = () => {
@@ -14,17 +14,20 @@ const ProjectsCarousel = () => {
     if (!isMobile) return;
     setSelectedId(id === selectedId ? null : id);
   };
+
   const tiles = useMemo(() => {
-    const fov = Math.PI;
     const distance = 11;
+    const columns = Math.ceil(PROJECTS_CONTENT.length / 2);
+    const arcSpan = columns <= 1 ? 0 : Math.min(Math.PI * 0.72, (columns - 1) * 0.54);
+    const startAngle = (Math.PI - arcSpan) / 2;
 
-    const columns = Math.ceil(PROJECTS.length / 2);
-
-    return PROJECTS.map((project, i) => {
+    return PROJECTS_CONTENT.map((project, i) => {
       const row = i % 2; // 0 or 1
       const column = Math.floor(i / 2);
 
-      const angle = (fov / columns) * column;
+      const angle = columns <= 1
+        ? Math.PI / 2
+        : startAngle + (arcSpan / (columns - 1)) * column;
 
       const z = -distance * Math.sin(angle);
       const x = -distance * Math.cos(angle);
@@ -36,7 +39,7 @@ const ProjectsCarousel = () => {
       const datePosition = row === 0 ? 'top' : 'bottom';
       return (
         <ProjectTile
-          key={i}
+          key={project.id ?? i}
           datePosition={datePosition}
           project={project}
           index={i}
@@ -50,7 +53,7 @@ const ProjectsCarousel = () => {
   }, [activeId, isActive]);
 
   return (
-    <group rotation={[0, -Math.PI / 12, 0]}>
+    <group rotation={[0, -Math.PI / 18, 0]}>
       {tiles}
     </group>
   );

@@ -1,28 +1,30 @@
-# mohitvirli.github.io
-Hello there! I'm Mohit Virli, frontend engineer by profession, a creative at heart.
+# Kairav Gala — Personal Portfolio
 
-This is the updated version of my personal website which is now in 3D. LFG!
-
-Checkout the live version at [https://clevir.li/](https://clevir.li/)
-
-> Note: this repository is also used as a template. If you want to deploy your own custom domain, set `GH_PAGES_CUSTOM_DOMAIN` in the workflow and the build will generate `public/CNAME` automatically. Use `NEXT_PUBLIC_GA_ID` to enable Google Analytics tracking. Otherwise, leave the custom domain env unset and the repo will continue to work as a GitHub Pages site.
+A 3D interactive personal portfolio for **Kairav Gala**, built with Next.js, React Three Fiber, Drei, GSAP, Zustand, and Tailwind CSS.
 
 ## Tech Stack
 
-- Next.js
-- React
-- React-three-fiber
-- DREI
+- Next.js (App Router, static export)
+- React & TypeScript
+- Three.js / React Three Fiber / Drei
 - GSAP
 - Zustand
-- Tailwind
+- Tailwind CSS
 
-## Preview
-Some of the sample images from the app. Better to check it out live!
+## Development
 
-<img width="1242" alt="image" src="https://github.com/user-attachments/assets/877b0685-8d86-4f8b-b123-f3cc17d46fc7" />
-<img width="1241" alt="image" src="https://github.com/user-attachments/assets/09a92647-1781-4124-ba3f-1d6fb66f6974" />
-<img width="1241" alt="image" src="https://github.com/user-attachments/assets/a15017f4-f1f2-459e-b895-b3c14703635b" />
-<img width="1428" height="830" alt="image" src="https://github.com/user-attachments/assets/9f78c2e8-991c-4507-8ffb-72e61513c031" />
+```bash
+npm run dev
+npm run lint
+npm run build
+```
 
+Set `NEXT_PUBLIC_SITE_URL` for canonical metadata/sitemap URLs and `NEXT_PUBLIC_GA_ID` if Google Analytics is enabled. Custom domains for GitHub Pages can be configured via `GH_PAGES_CUSTOM_DOMAIN` in the deployment workflow.
 
+## Credits & Attribution
+
+- Built upon the open-source 3D portfolio architecture created by [Mohit Virli](https://github.com/mohitvirli/mohitvirli.github.io).
+- 3D model attributions (preserved in `app/components/models/`):
+  - *Residential Window* by AleixoAlonso (CC-BY-4.0)
+  - *Dali, The Persistence of Memory* by arloopa (CC-BY-4.0)
+  - *Wanderer above the sea of fog* by betocarrillo (CC-BY-SA-4.0)

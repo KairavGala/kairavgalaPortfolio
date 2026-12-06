@@ -12,7 +12,7 @@ import WindowModel from "../models/WindowModel";
 import TextWindow from "./TextWindow";
 
 const Hero = () => {
-  const titleRef = useRef<THREE.Group>(null);
+  const titleRef = useRef<THREE.Mesh>(null);
   const { progress } = useProgress();
 
   useEffect(() => {
@@ -30,32 +30,21 @@ const Hero = () => {
 
   const fontProps = {
     font: "./soria-font.ttf",
-    fontSize: isMobile ? 0.9 : 1.2,
+    fontSize: isMobile ? 1.08 : 1.45,
   };
 
   return (
     <>
-      <group position={[0, 2, -10]} ref={titleRef}>
-        <Text
-          {...fontProps}
-          anchorX="center"
-          anchorY="middle"
-          textAlign="center">
-          {SITE_CONTENT.greeting}
-        </Text>
-        <Text
-          font="./Vercetti-Regular.woff"
-          fontSize={isMobile ? 0.28 : 0.34}
-          maxWidth={isMobile ? 8.5 : 15}
-          lineHeight={1.35}
-          position={[0, isMobile ? -0.9 : -1.05, 0]}
-          anchorX="center"
-          anchorY="top"
-          textAlign="center"
-          color="white">
-          {SITE_CONTENT.introduction}
-        </Text>
-      </group>
+      <Text
+        position={[0, 2, -7.5]}
+        {...fontProps}
+        ref={titleRef}
+        maxWidth={isMobile ? 7.8 : undefined}
+        anchorX="center"
+        anchorY="middle"
+        textAlign="center">
+        {SITE_CONTENT.greeting}
+      </Text>
       <StarsContainer />
       <CloudContainer/>
       <group position={[0, -25, 5.69]}>

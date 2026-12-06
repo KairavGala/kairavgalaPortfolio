@@ -35,3 +35,16 @@ export interface ResumeConfig {
   statusText: string;
   url: string | null;
 }
+
+export interface ProjectEntry {
+  id: string;
+  name: string;
+  tagline?: string;
+  description: string;
+  period?: string;
+  techStack?: string[];
+  liveUrl?: string;
+  githubUrl?: string;
+  status?: string;
+  featured?: boolean;
+}
