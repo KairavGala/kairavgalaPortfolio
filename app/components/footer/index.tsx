@@ -5,14 +5,36 @@ import { useEffect, useRef, useState } from "react";
 import { isMobile } from "react-device-detect";
 import * as THREE from "three";
 import { SOCIAL_LINKS } from "@/app/content";
+import { usePortalStore } from "@stores";
 import { SocialLink } from "@types";
 
-const FooterLinkItem = ({ link }: { link: SocialLink }) => {
+const isEmailLink = (link: SocialLink) =>
+  link.kind === 'email' || link.url.startsWith('mailto:');
+
+const ACCESSIBLE_LINK_CLASS =
+  "sr-only focus:not-sr-only focus:fixed focus:bottom-6 focus:left-1/2 focus:-translate-x-1/2 focus:z-50 focus:rounded focus:border focus:border-white/80 focus:bg-black/80 focus:px-4 focus:py-1.5 focus:font-sans focus:text-xs focus:tracking-widest focus:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white";
+
+const FooterLinkItem = ({
+  link,
+  focused,
+}: {
+  link: SocialLink;
+  focused: boolean;
+}) => {
   const textRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
+  const active = hovered || focused;
   const onPointerOver = () => setHovered(true);
   const onPointerOut = () => setHovered(false);
-  const onClick = () => window.open(link.url, '_blank');
+
+  const onClick = () => {
+    if (isEmailLink(link)) {
+      window.location.href = link.url;
+      return;
+    }
+    window.open(link.url, '_blank', 'noopener,noreferrer');
+  };
+
   const onPointerMove = (e: MouseEvent) => {
     if (isMobile) return;
     const hoverDiv = document.getElementById(`footer-link-${link.name}`);
@@ -34,9 +56,11 @@ const FooterLinkItem = ({ link }: { link: SocialLink }) => {
   };
 
   useEffect(() => {
-    if (!document.getElementById(`footer-link-${link.name}`)) {
-      const hoverDiv = document.createElement('div');
-      hoverDiv.id = `footer-link-${link.name}`;
+    const id = `footer-link-${link.name}`;
+    let hoverDiv = document.getElementById(id);
+    if (!hoverDiv) {
+      hoverDiv = document.createElement('div');
+      hoverDiv.id = id;
       hoverDiv.textContent = link.hoverText ?? link.name.toUpperCase();
       hoverDiv.style.position = 'fixed';
       hoverDiv.style.zIndex = '2';
@@ -47,10 +71,14 @@ const FooterLinkItem = ({ link }: { link: SocialLink }) => {
       hoverDiv.style.pointerEvents = 'none';
       document.body.appendChild(hoverDiv);
     }
-  }, [])
+
+    return () => {
+      hoverDiv?.remove();
+    };
+  }, [link.hoverText, link.name]);
 
   useEffect(() => {
-    if (isMobile) return
+    if (isMobile) return;
 
     const hoverDiv = document.getElementById(`footer-link-${link.name}`);
 
@@ -61,15 +89,15 @@ const FooterLinkItem = ({ link }: { link: SocialLink }) => {
     }
 
     gsap.to(textRef.current, {
-      letterSpacing: hovered ? 0.3 : 0,
+      letterSpacing: active ? 0.3 : 0,
       duration: 0.3,
     });
 
     return () => {
       gsap.killTweensOf(hoverDiv);
       gsap.killTweensOf(textRef.current);
-    }
-  }, [hovered]);
+    };
+  }, [active, hovered, link.name]);
 
   useCursor(hovered);
 
@@ -78,14 +106,18 @@ const FooterLinkItem = ({ link }: { link: SocialLink }) => {
   }
 
   return (
-    <Text ref={textRef} {...fontProps} >
+    <Text ref={textRef} {...fontProps}>
       {link.name.toUpperCase()}
     </Text>
-  )
-}
+  );
+};
 
 const Footer = () => {
   const groupRef = useRef<THREE.Group>(null);
+  const visibleRef = useRef(false);
+  const [footerVisible, setFooterVisible] = useState(false);
+  const [focusedName, setFocusedName] = useState<string | null>(null);
+  const isPortalActive = usePortalStore((state) => !!state.activePortalId);
   const data = useScroll();
 
   useFrame(() => {
@@ -93,13 +125,58 @@ const Footer = () => {
     if (groupRef.current) {
       groupRef.current.visible = d > 0;
     }
+    const nextVisible = d > 0 && !isPortalActive;
+    if (visibleRef.current !== nextVisible) {
+      visibleRef.current = nextVisible;
+      setFooterVisible(nextVisible);
+    }
   });
+
+  useEffect(() => {
+    if (!footerVisible) {
+      return;
+    }
+
+    const nav = document.createElement('nav');
+    nav.setAttribute('aria-label', 'Footer links');
+
+    SOCIAL_LINKS.forEach((link) => {
+      const anchor = document.createElement('a');
+      anchor.href = link.url;
+      anchor.textContent = link.name.toUpperCase();
+      anchor.className = ACCESSIBLE_LINK_CLASS;
+
+      if (!isEmailLink(link)) {
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+      }
+
+      anchor.addEventListener('focus', () => setFocusedName(link.name));
+      anchor.addEventListener('blur', () =>
+        setFocusedName((prev) => (prev === link.name ? null : prev))
+      );
+
+      nav.appendChild(anchor);
+    });
+
+    document.body.appendChild(nav);
+
+    return () => {
+      nav.remove();
+      setFocusedName(null);
+    };
+  }, [footerVisible]);
+
+  const step = isMobile ? 1.1 : 2;
+  const centerOffset = isMobile
+    ? -((SOCIAL_LINKS.length - 1) * step) / 2 - 0.3
+    : -((SOCIAL_LINKS.length - 1) * step) / 2;
 
   const getLinks = () => {
     return SOCIAL_LINKS.map((link, i) => {
       return (
-        <group key={i} position={[i * (isMobile ? 1.1 : 2), 0, 0]}>
-          <FooterLinkItem link={link}/>
+        <group key={link.name} position={[i * step, 0, 0]}>
+          <FooterLinkItem link={link} focused={focusedName === link.name} />
         </group>
       );
     });
@@ -107,8 +184,8 @@ const Footer = () => {
 
   return (
     <group position={[0, -44, 18]} rotation={[-Math.PI / 2, 0, 0]} ref={groupRef}>
-      <group position={[isMobile ? -2.5 : -4, 0, 0]}>
-        { getLinks() }
+      <group position={[centerOffset, 0, 0]}>
+        {getLinks()}
       </group>
     </group>
   );

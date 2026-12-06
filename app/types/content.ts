@@ -27,7 +27,11 @@ export interface EducationEntry {
 
 export type WindowDescriptor = string;
 
-export type SocialLink = FooterLink;
+export type SocialLinkKind = 'external' | 'email';
+
+export interface SocialLink extends FooterLink {
+  kind?: SocialLinkKind;
+}
 
 export interface ResumeConfig {
   available: boolean;
