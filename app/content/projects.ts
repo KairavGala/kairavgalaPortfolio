@@ -95,4 +95,15 @@ export const PROJECTS_CONTENT: ProjectEntry[] = [
     liveUrl: 'https://project-december.vercel.app',
     githubUrl: 'https://github.com/KairavGala/Project-December',
   },
+  {
+    id: 'veyra',
+    name: 'Veyra',
+    tagline: 'GESTURE-CONTROLLED MUSIC PLAYGROUND',
+    description:
+      'A webcam gesture-controlled musical instrument and creative playground with virtual guitar and freeform strings, sampled and synthesized voices, effects racks, and multitrack WAV export.',
+    techStack: ['Vanilla JavaScript', 'HTML/CSS', 'Web Audio API', 'MediaPipe', 'HTML5 Canvas', 'Node.js'],
+    liveUrl: 'https://veyra-labss.vercel.app/',
+    githubUrl: 'https://github.com/KairavGala/AirStrings',
+    featured: true,
+  },
 ];
